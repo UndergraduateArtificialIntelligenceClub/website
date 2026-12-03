@@ -10,7 +10,7 @@ export default {
   date: "Feb 12–14, 2027",
   location: "DICE, U of A",
   status: "Upcoming",
-  tagline: "40 hours to build the silliest, most creative thing you can with AI.",
+  tagline: "40 hours to build the most creative thing you can with AI for 1 of 5 offered streams.",
   description:
     "Neural Rush is a weekend-long, in-person hackathon running Friday through Sunday, where the goal is simple: build the silliest, most creative thing you can with AI. You will work in small teams over the weekend, build something using AI in any form, and submit your project on Devpost at the end. No experience is required. If you are new to hackathons, new to AI, or just curious what building feels like, this is a great place to start. If you are more experienced, this is a chance to loosen up, try something unconventional, and build without pressure. There will be food, prizes, and a showcase at the end where teams share what they made. If you have ever wanted to try a hackathon but felt intimidated, Neural Rush is designed for you.",
   howItWorks: baseHowItWorks,
