@@ -2,7 +2,7 @@ import { Link, useParams } from "react-router-dom";
 import SiteLayout from "@/components/site/SiteLayout";
 import { hackathons, COLORS } from "@/data/uais";
 import PosterTile from "@/components/site/PosterTile";
-import { ArrowLeft, Calendar, MapPin, ExternalLink, Trophy, Users, Handshake, ListChecks, Utensils } from "lucide-react";
+import { ArrowLeft, Calendar, MapPin, ExternalLink, Trophy, Users, Handshake, ListChecks, Utensils, Layers } from "lucide-react";
 
 const HackathonDetail = () => {
   const { slug } = useParams();
@@ -126,6 +126,18 @@ const HackathonDetail = () => {
               ))}
             </ul>
           </div>
+          {h.streams && h.streams.length > 0 && (
+            <div className="card-surface p-6">
+              <div className="flex items-center gap-2 text-sm font-semibold"><Layers className="h-4 w-4 text-uais-green" /> Streams</div>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {h.streams.map((s) => (
+                  <span key={s} className="text-xs mono uppercase tracking-widest px-2.5 py-1 rounded-full bg-secondary text-muted-foreground">
+                    {s}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
           <div className="card-surface p-6">
             <div className="flex items-center gap-2 text-sm font-semibold"><Users className="h-4 w-4 text-uais-blue" /> Organizers</div>
             <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
