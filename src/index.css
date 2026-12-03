@@ -194,3 +194,23 @@
 }
 .animate-float-slow { animation: float-slow 6s ease-in-out infinite; }
 .animate-pulse-line { animation: pulse-line 3s ease-in-out infinite; }
+
+/* Featured hackathon nav pill — whole button cycles through the brand
+   palette (same order as COLORS in src/data/colors.ts) with a matching
+   glow. Size and glow stay constant — only the hue changes. */
+@keyframes uais-cycle {
+  0%, 100% { background-color: hsl(var(--uais-blue));   box-shadow: 0 0 16px hsl(var(--uais-blue) / 0.55); }
+  16.7%    { background-color: hsl(var(--uais-green));  box-shadow: 0 0 16px hsl(var(--uais-green) / 0.55); }
+  33.3%    { background-color: hsl(var(--uais-yellow)); box-shadow: 0 0 16px hsl(var(--uais-yellow) / 0.55); }
+  50%      { background-color: hsl(var(--uais-red));    box-shadow: 0 0 16px hsl(var(--uais-red) / 0.55); }
+  66.7%    { background-color: hsl(var(--uais-orange)); box-shadow: 0 0 16px hsl(var(--uais-orange) / 0.55); }
+  83.3%    { background-color: hsl(var(--uais-pink));   box-shadow: 0 0 16px hsl(var(--uais-pink) / 0.55); }
+}
+.animate-uais-cycle { animation: uais-cycle 6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .animate-uais-cycle {
+    animation: none;
+    background-color: hsl(var(--uais-blue));
+    box-shadow: 0 0 16px hsl(var(--uais-blue) / 0.55);
+  }
+}

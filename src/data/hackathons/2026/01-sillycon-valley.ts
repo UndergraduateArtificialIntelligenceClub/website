@@ -16,7 +16,7 @@ export default {
     "Our flagship hackathon. SillyCon Valley invites teams to build genuinely useful AI projects with the most ridiculous framing possible. No startup grind, just experimenting and fun. Past winners include an LLM-powered toaster manifesto generator and a CV system that judges your posture as a Victorian aristocrat would.",
   howItWorks: baseHowItWorks,
   logistics: [
-    ...baseLogistics,
+    ...baseLogistics.filter((l) => l.label !== "Cost"),
     { label: "Cost", detail: "$10 per person — includes all meals and swag." }
   ],
   schedule: [

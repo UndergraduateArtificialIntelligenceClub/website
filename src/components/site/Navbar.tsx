@@ -89,6 +89,12 @@ const OVERVIEW_MENU: NavItem = {
 
 const CTA = { label: "Become a Member", href: "https://campus.hellorubric.com/?s=11851" };
 
+// The next upcoming hackathon gets a highlighted spot in the navbar
+// (desktop pill + mobile shortcut). Currently: Neural Rush Hackathon.
+// Automatically disappears / switches once the event's status flips to "Past".
+const FEATURED_HACKATHON = hackathons.find((h) => h.status === "Upcoming");
+const FEATURED_LABEL = FEATURED_HACKATHON?.name.replace(/ Hackathon$/, "");
+
 // Highlight accent per top-level tab, in order: pink, blue, yellow.
 const TAB_COLORS: Color[] = ["pink", "blue", "yellow"];
 
@@ -218,6 +224,21 @@ export const Navbar = () => {
           >
             <span className="relative z-10">Sponsors</span>
           </NavLink>
+          {FEATURED_HACKATHON && FEATURED_LABEL && (
+            <NavLink
+              to={`/hackathons/${FEATURED_HACKATHON.slug}`}
+              title={FEATURED_HACKATHON.tagline}
+              className={({ isActive }) =>
+                cn(
+                  "animate-uais-cycle relative inline-flex items-center gap-1.5 px-3 py-2 text-sm font-semibold rounded-full whitespace-nowrap text-black",
+                  isActive && "ring-2 ring-foreground/70"
+                )
+              }
+            >
+              <Trophy className="h-3.5 w-3.5" />
+              {FEATURED_LABEL}
+            </NavLink>
+          )}
           <a
             href={CTA.href}
             target="_blank"
@@ -277,6 +298,16 @@ export const Navbar = () => {
       {open && (
         <div className="lg:hidden border-t border-border bg-background max-h-[80vh] overflow-y-auto">
           <div className="container py-4 flex flex-col gap-1">
+            {FEATURED_HACKATHON && FEATURED_LABEL && (
+              <NavLink
+                to={`/hackathons/${FEATURED_HACKATHON.slug}`}
+                onClick={() => setOpen(false)}
+                className="animate-uais-cycle flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-semibold text-black"
+              >
+                <Trophy className="h-4 w-4" />
+                {FEATURED_LABEL}
+              </NavLink>
+            )}
             {NAV.map((item) => (
               <details key={item.label} className="group">
                 <summary className="list-none flex items-center justify-between py-2 cursor-pointer text-foreground/90">

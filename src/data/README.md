@@ -146,6 +146,7 @@ export default {
   logistics:  baseLogistics,           // food / sleep / cost / etc.
   schedule:   [{ time: "Fri 6pm", item: "Opening" }],
   prizes:     [{ place: "Grand Prize", reward: "$3,000" }],
+  streams:    ["Healthcare", "General"],  // optional — judged tracks
   organizers: ["Name 1", "Name 2"],
   sponsors:   ["Cohere", "AltaML"],
   devpost:    "https://…",             // optional

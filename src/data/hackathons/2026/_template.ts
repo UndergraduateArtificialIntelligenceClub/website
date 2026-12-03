@@ -22,8 +22,8 @@ export default {
   description: "Longer paragraph about the event, the theme, and the vibe.",
   howItWorks: baseHowItWorks,          // shared default steps — or write your own [{ step, detail }]
   logistics: baseLogistics,            // shared defaults (food / sleep / cost / what to bring)
-  // logistics: [                       ← to customize, spread the base and add/override entries:
-  //   ...baseLogistics,
+  // logistics: [                       ← to customize, filter the base and add/override entries
+  //   ...baseLogistics.filter((l) => l.label !== "Cost"),   (avoids duplicate cards)
   //   { label: "Cost", detail: "$10 per person — includes all meals and swag." },
   // ],
   schedule: [
