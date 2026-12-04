@@ -86,7 +86,7 @@ export type Hackathon = {
   logistics: { label: string; detail: string }[];
   schedule: { time: string; item: string }[];
   prizes: { place: string; reward: string }[];
-  streams?: string[]; // judged categories / tracks, e.g. ["Healthcare", "General"]
+  streams?: { name: string; description: string }[]; // judged categories / tracks, with a one-line blurb each
   organizers: string[];
   sponsors: string[];
   devpost?: string;

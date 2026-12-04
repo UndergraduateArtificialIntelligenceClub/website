@@ -67,6 +67,16 @@ const HackathonDetail = () => {
           <div>
             <h2 className="font-display text-2xl font-bold">About</h2>
             <p className="mt-4 text-muted-foreground leading-relaxed">{h.description}</p>
+            {h.streams && h.streams.length > 0 && (
+              <div className="mt-6 grid sm:grid-cols-2 gap-3">
+                {h.streams.map((s) => (
+                  <div key={s.name} className="card-surface p-5">
+                    <div className="text-xs mono uppercase tracking-widest" style={{ color: `hsl(var(--uais-${color}))` }}>{s.name}</div>
+                    <p className="mt-2 text-sm text-muted-foreground leading-relaxed">{s.description}</p>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
           <div>
@@ -131,8 +141,8 @@ const HackathonDetail = () => {
               <div className="flex items-center gap-2 text-sm font-semibold"><Layers className="h-4 w-4 text-uais-green" /> Streams</div>
               <div className="mt-3 flex flex-wrap gap-2">
                 {h.streams.map((s) => (
-                  <span key={s} className="text-xs mono uppercase tracking-widest px-2.5 py-1 rounded-full bg-secondary text-muted-foreground">
-                    {s}
+                  <span key={s.name} className="text-xs mono uppercase tracking-widest px-2.5 py-1 rounded-full bg-secondary text-muted-foreground">
+                    {s.name}
                   </span>
                 ))}
               </div>
