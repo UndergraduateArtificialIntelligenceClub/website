@@ -31,8 +31,8 @@ export default {
     { place: "2nd place", reward: "Silver Trophy" },
     { place: "3rd place", reward: "Bronze Trophy" },
   ],
-  organizers: ["Aarush Bhat", "Hamidat Bello", "Arnav Sachdeva"],
-  sponsors: ["AltaML", "Amii", "Artificial Agency", "Dura Digital"],
+  organizers: ["UAIS Team"],
+  sponsors: ["Artificial Agency", "Dura Digital"],
   devpost: "https://sillycon-valley.devpost.com/",
   banner: "/images/hackathons/sillycon-valley/banner.webp",
 } satisfies Hackathon;
