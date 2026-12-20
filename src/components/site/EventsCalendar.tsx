@@ -1,5 +1,14 @@
 import { useState, useMemo, useCallback } from "react";
-import { format, isSameMonth, isSameDay, addMonths, subMonths } from "date-fns";
+import {
+  format,
+  isSameMonth,
+  isSameDay,
+  isToday,
+  addMonths,
+  subMonths,
+  startOfDay,
+  endOfMonth,
+} from "date-fns";
 import { DayPicker } from "react-day-picker";
 import { ChevronLeft, ChevronRight, ExternalLink } from "lucide-react";
 import { events, eventsEnabled, type UaisEvent, eventTypeColor } from "@/data/events";
@@ -11,6 +20,37 @@ const semesterRange: Record<string, { start: Date; end: Date }> = {
   "Fall 2026": { start: new Date(2026, 8, 1), end: new Date(2026, 11, 31) },
   "Winter 2027": { start: new Date(2027, 0, 1), end: new Date(2027, 3, 30) },
 };
+
+/** First event on or after `now` (day-granular), in date order. */
+function getNextUpcomingEvent(now: Date, pool: UaisEvent[]): UaisEvent | undefined {
+  const start = startOfDay(now);
+  return [...pool]
+    .sort((a, b) => a.date.getTime() - b.date.getTime())
+    .find((e) => e.date >= start);
+}
+
+/** Semester + month to open on: today's, clamped into the nearest semester
+ *  range so the calendar never opens on a month outside the displayed range.
+ *  If this month has no events at all, open on the next upcoming event instead. */
+function getInitialView(now: Date): { semester: string; month: Date } {
+  if (!events.some((e) => isSameMonth(e.date, now))) {
+    const next = getNextUpcomingEvent(now, events);
+    if (next) {
+      return {
+        semester: next.semester,
+        month: new Date(next.date.getFullYear(), next.date.getMonth(), 1),
+      };
+    }
+  }
+  const semester =
+    semesters.find((s) => now >= semesterRange[s].start && now <= semesterRange[s].end) ??
+    (now < semesterRange[semesters[0]].start
+      ? semesters[0]
+      : semesters[semesters.length - 1]);
+  const { start, end } = semesterRange[semester];
+  const clamped = now < start ? start : now > end ? end : now;
+  return { semester, month: new Date(clamped.getFullYear(), clamped.getMonth(), 1) };
+}
 
 const colorVar: Record<string, string> = {
   blue: "var(--uais-blue)",
@@ -34,8 +74,8 @@ function getEventsForDay(date: Date) {
 }
 
 export default function EventsCalendar() {
-  const [semester, setSemester] = useState<string>("Fall 2026");
-  const [month, setMonth] = useState<Date>(new Date(2026, 8, 1));
+  const [semester, setSemester] = useState<string>(() => getInitialView(new Date()).semester);
+  const [month, setMonth] = useState<Date>(() => getInitialView(new Date()).month);
 
   const semesterEvents = useMemo(
     () => events.filter((e) => e.semester === semester),
@@ -50,6 +90,13 @@ export default function EventsCalendar() {
   const eventsForSelectedDay = useMemo(() => {
     return eventsInCurrentMonth;
   }, [eventsInCurrentMonth]);
+
+  // Empty displayed month (e.g. browsed to one with nothing scheduled):
+  // fall back to the next upcoming event overall, if any.
+  const nextUpcomingEvent = useMemo(() => {
+    if (eventsInCurrentMonth.length > 0) return undefined;
+    return getNextUpcomingEvent(endOfMonth(month), events);
+  }, [eventsInCurrentMonth, month]);
 
   const hasEventModifier = useCallback(
     (date: Date) => semesterEvents.some((e) => isSameDay(e.date, date)),
@@ -155,7 +202,14 @@ export default function EventsCalendar() {
                     );
                     return (
                       <div className="relative flex flex-col items-center justify-center h-full w-full pb-0.5">
-                        <span className="leading-none">{format(props.date, "d")}</span>
+                        <span
+                          className={cn(
+                            "leading-none",
+                            isToday(props.date) && "font-bold underline underline-offset-4",
+                          )}
+                        >
+                          {format(props.date, "d")}
+                        </span>
                         {dayEvents.length > 0 && (
                           <div className="flex flex-col gap-[1.5px] mt-[2px] w-full px-1">
                             {dayEvents.map((e) => (
@@ -222,15 +276,19 @@ export default function EventsCalendar() {
         {/* Event list */}
         <div className="lg:col-span-2 space-y-4">
           <h3 className="font-display text-lg font-semibold">
-            Events in {format(month, "MMMM yyyy")}
+            {eventsForSelectedDay?.length === 0 && nextUpcomingEvent
+              ? "Next upcoming event"
+              : `Events in ${format(month, "MMMM yyyy")}`}
           </h3>
 
           <div className="space-y-3 max-h-[480px] overflow-y-auto scrollbar-minimal pr-1 pt-1">
-            {eventsForSelectedDay?.length === 0 && (
+            {eventsForSelectedDay?.length === 0 && !nextUpcomingEvent && (
               <p className="text-sm text-muted-foreground">
                 No events scheduled for this month.
               </p>
             )}
+
+            {nextUpcomingEvent && <EventCard event={nextUpcomingEvent} />}
 
             {eventsForSelectedDay &&
               eventsForSelectedDay.map((e) => (
@@ -315,18 +373,20 @@ function EventCard({ event: e }: { event: UaisEvent }) {
               )}
             </div>
 
-            <a
-              href={e.link || "#"}
-              target="_blank"
-              rel="noreferrer"
-              className="shrink-0 inline-flex items-center gap-1 text-xs font-semibold px-3 py-1 rounded-full transition hover:opacity-90"
-              style={{
-                backgroundColor: `hsl(${colorVar[eventTypeColor[e.type]]} / 0.15)`,
-                color: `hsl(${colorVar[eventTypeColor[e.type]]})`,
-              }}
-            >
-              Register <ExternalLink className="h-3 w-3" />
-            </a>
+            {e.link && (
+              <a
+                href={e.link}
+                target="_blank"
+                rel="noreferrer"
+                className="shrink-0 inline-flex items-center gap-1 text-xs font-semibold px-3 py-1 rounded-full transition hover:opacity-90"
+                style={{
+                  backgroundColor: `hsl(${colorVar[eventTypeColor[e.type]]} / 0.15)`,
+                  color: `hsl(${colorVar[eventTypeColor[e.type]]})`,
+                }}
+              >
+                Register <ExternalLink className="h-3 w-3" />
+              </a>
+            )}
           </div>
         </div>
       </div>
